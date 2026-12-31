@@ -29,4 +29,11 @@ class T1(unittest.TestCase):
         s.assertEqual({json.dumps(i) for i in s.d["duty"]}, {json.dumps(i) for i in b}); s.assertEqual(s.d["checked"], "2026-12-31")
     def test_wrong_date(s):
         with s.assertRaises(ValueError): u.parse_sapporo(S(T), dt.date(2027, 1, 5))
+class T2(unittest.TestCase):
+    def test_kan(s):
+        s.assertEqual(u.kan("札幌市西区八軒五条東五丁目"), "札幌市西区八軒5条東5丁目"); s.assertEqual(u.kan("北三十三条東一丁目"), "北33条東1丁目"); s.assertEqual(u.kan("南二十条西十丁目"), "南20条西10丁目")
+    def test_locate(s):
+        J = lambda *t: json.dumps([{"geometry": {"coordinates": [141.0, 43.0 + i]}, "properties": {"title": x}} for i, x in enumerate(t)])
+        s.assertEqual(u.locate("小樽市銭函3丁目298", lambda q: J("北海道小樽市銭函二丁目", "北海道小樽市銭函三丁目２９８番地")), [44.0, 141.0])
+        s.assertIsNone(u.locate("小樽市見晴町8-24", lambda q: J("北海道室蘭市見晴町")))
 unittest.main()

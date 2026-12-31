@@ -1,6 +1,6 @@
-# 当番病院ナビ（オーンズ用）
+# 当番病院ナビ（オーンズ・アサリ）
 
-小樽・札幌の当番病院のうち、いま受付中のところを表示するWebアプリです。医師会やオーンズの公式アプリではありません。
+小樽・札幌の当番病院のうち、いま受付中のところを表示するWebアプリです。医師会やスキー場の公式アプリではありません。
 
 - `site/` … アプリ本体。GitHub Pagesで公開します。
 - `site/qrcode.js` … QRコード生成（qrcode-generator 1.4.4、Kazuhiko Arase、MITライセンス）。
@@ -20,3 +20,7 @@ Settings → Pages → Source を「GitHub Actions」にします。すぐ更新
 ## 確認
 
 `python3 tests/test_update.py`
+
+## スキー場のモード
+
+`/#onze` と `/#asari` で最初から選んだ状態で開けます。病院の位置は `update.py` が国土地理院の住所検索で調べ、`data.json` の `geo` に保存します。平日の外来は `site/index.html` の `REG` に手入力してあり、自動更新の対象外です。

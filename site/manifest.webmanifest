@@ -1,5 +1,5 @@
 {
- "name": "当番病院ナビ（オーンズ用）",
+ "name": "当番病院ナビ（オーンズ・アサリ）",
  "short_name": "当番病院",
  "lang": "ja",
  "start_url": "./",
@@ -31,6 +31,29 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "id": "./",
+ "shortcuts": [
+  {
+   "name": "オーンズ",
+   "url": "./#onze",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "アサリ",
+   "url": "./#asari",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
   }
  ]
 }

@@ -1,6 +1,6 @@
 """当番情報を医師会サイトから取り込み、site/data.json を更新する（標準ライブラリのみ）。
 読めなかった分は前回のデータを残し、終了コード1で知らせる（GitHubから失敗メールが届く）。"""
-import calendar, datetime as dt, json, re, sys, time, unicodedata, urllib.request
+import calendar, datetime as dt, json, re, sys, time, unicodedata, urllib.parse, urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -83,6 +83,39 @@ def get(url):
             if n == 2: raise
             time.sleep(5 * (n + 1))
 
+GSI = "https://msearch.gsi.go.jp/address-search/AddressSearch?q="
+# 当番表に出てこない固定の病院（index.html の住所と同じ書き方にする）
+FIXED = ["小樽市銭函3丁目298", "小樽市若松1丁目1-1", "小樽市築港10-1", "小樽市稲穂1丁目4-1", "小樽市住ノ江1丁目6-15", "小樽市住ノ江1丁目7-16",
+         "小樽市新光1丁目21-5", "小樽市入船2丁目2-18", "小樽市見晴町8-24", "小樽市入船2丁目3-5", "小樽市新光2丁目21-25",
+         "札幌市中央区大通西19丁目", "札幌市中央区南7条西10丁目"]
+
+def kan(s):
+    """「五条」「十二丁目」などの漢数字を数字に直す"""
+    def num(m):
+        a, t, b = m[1].partition("十"); d = "〇一二三四五六七八九"
+        v = (d.index(a) if a else 1) * 10 + (d.index(b) if b else 0) if t else int("".join(str(d.index(c)) for c in a))
+        return str(v)
+    return re.sub(r"([一二三四五六七八九十]+)(?=条|丁目)", num, unicodedata.normalize("NFKC", s))
+
+def locate(addr, fetch):
+    """町名と丁目まで一致した結果だけを使う"""
+    m = re.match(r"(.+?丁目)", addr) or re.match(r"(\D+)", addr)
+    for r in json.loads(fetch(GSI + urllib.parse.quote(addr))):
+        if kan(r["properties"]["title"]).startswith("北海道" + m[1]):
+            x, y = r["geometry"]["coordinates"]; return [round(y, 5), round(x, 5)]
+    return None
+
+def add_geo(data, fetch=get, wait=0.5):
+    geo = data.setdefault("geo", {}); want = {*FIXED, *(x["p"] for x in data["duty"])}
+    for a in sorted(want - geo.keys()):
+        try:
+            g = locate(a, fetch)
+            if g: geo[a] = g
+            else: print("位置が見つからない:", a)
+        except Exception as e: print("位置の検索に失敗:", a, e)
+        time.sleep(wait)
+    data["geo"] = {a: geo[a] for a in sorted(want & geo.keys())}
+
 def update(data, today, fetch=get, wait=1.0):
     errs, src = [], data.setdefault("sources", {"otaru": data["checked"], "sapporo": data["checked"]})
     for i, url in enumerate(OTARU):
@@ -122,5 +155,6 @@ if __name__ == "__main__":
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).date()
     data = json.loads(DATA.read_text("utf-8"))
     errs = update(data, today)
+    add_geo(data)  # 距離が出ないだけなので、失敗しても更新は続ける
     DATA.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
     print("更新できなかった:" if errs else "更新完了", *errs); sys.exit(bool(errs))
