@@ -26,14 +26,21 @@ details.sp>summary{border:1px solid var(--line);border-radius:10px;padding:10px 
 header{background:var(--red);color:#fff;padding-block:14px 0}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 h1{font-size:17px;margin:0}#clock{font-size:26px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:12px}
+.tabbar{position:sticky;top:0;z-index:5;background:var(--red);padding-top:8px;box-shadow:0 1px 0 var(--line)}html{scroll-padding-top:76px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.st{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.st i{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid #fff}
+.st[data-s=ok] i{background:#fff}.st[data-s=off]{background:var(--warn);color:var(--ink);border-radius:8px;padding-left:10px;margin-top:6px;line-height:1.35}.st[data-s=off] i{border-color:currentColor}
+.st button{flex:none;margin-left:auto;min-height:44px;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:4px 12px;white-space:nowrap}
+button,summary,.act a{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s,filter .08s}
+button:active,summary:active,.act a:active{transform:scale(.96);filter:brightness(.82)}
 .tabs button{border:0;min-height:52px;border-radius:8px 8px 0 0;background:var(--tab,#8f0a1e);color:#fff;font-weight:700;padding:4px}
 .tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 .e119{background:var(--warn);padding-block:10px;font-size:15px}
 </style>
 <header><div class="w"><div class="md" id="md" role="group" aria-label="スキー場"><button id="m-onze" data-m="onze">オーンズ</button><button id="m-asari" data-m="asari">アサリ（朝里川温泉）</button></div><div class="top"><h1>当番病院ナビ</h1><div id="clock"></div></div>
-<div class="tabs" id="tabs" role="group" aria-label="症状">
-<button id="t0" data-k="外科">ケガ</button><button id="t1" data-k="内科">内科</button><button id="t2" data-k="小児科">小児科</button><button id="t3" data-k="目鼻歯">目鼻歯</button></div></div></header>
+<div class="st" id="st" data-s="load"><i></i><span id="stt" role="status">読み込み中</span><button id="re" hidden>再読み込み</button></div></div></header>
+<div class="tabbar"><div class="w tabs" id="tabs" role="group" aria-label="症状">
+<button id="t0" data-k="外科">ケガ</button><button id="t1" data-k="内科">内科</button><button id="t2" data-k="小児科">小児科</button><button id="t3" data-k="目鼻歯">目鼻歯</button></div></div>
 <div class="e119"><div class="w">意識がおかしい・頭や首を強く打った・動かせないときは、病院探しより <a href="tel:119"><b>119</b></a></div></div>
 
 <style>
@@ -43,6 +50,15 @@ h1{font-size:17px;margin:0}#clock{font-size:26px;font-weight:700;line-height:1.2
 .m{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}.m b{color:var(--redt)}
 .n{font-size:25px;font-weight:700;line-height:1.3;margin:4px 0;text-wrap:balance}
 .later .n{font-size:19px}
+.top1{padding:16px;border-width:3px}.top1 .n{font-size:29px}.top1 .tel{font-size:25px;min-height:62px}.top1 .map{min-height:62px}
+.rest{display:grid;gap:8px;margin-top:12px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.rest>h3{grid-column:1/-1;margin:4px 0 0;font-size:16px}
+.r{border:1px solid var(--line);border-radius:12px;padding:0 14px}.r[open]{border:2px solid var(--ink);padding-bottom:14px}
+.r summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:2px 10px;min-height:60px;padding-block:10px;font-weight:400;font-size:15px}.r summary::-webkit-details-marker{display:none}
+.r summary::after{content:"";grid-column:2;grid-row:1/3;width:10px;height:10px;border:solid var(--ink);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);justify-self:center}.r[open] summary::after{transform:translateY(3px) rotate(225deg)}
+.r .nm{font-size:19px;font-weight:700;line-height:1.3}.r .mt{grid-column:1;display:flex;flex-wrap:wrap;gap:0 12px}.r .mt b{color:var(--redt)}
+.sk{border:2px solid var(--line);border-radius:12px;padding:16px;margin-bottom:8px}.sk i{display:block;height:18px;border-radius:6px;background:var(--sk);margin-bottom:12px;animation:sk 1.4s ease-in-out infinite}.sk i:last-child{margin-bottom:0}.sk.s{border-width:1px;padding:12px 14px}
+:root{--sk:light-dark(#e6dfdc,#39322f)}@keyframes sk{50%{opacity:.45}}
 .ad{color:var(--sub)}
 .act{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;margin-top:10px}
 .act a{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:9px;text-decoration:none;font-weight:700}
@@ -57,8 +73,8 @@ h1{font-size:17px;margin:0}#clock{font-size:26px;font-weight:700;line-height:1.2
 </style>
 <main class="w">
 <p class="note warn" id="stale" hidden style="margin-top:16px"></p>
-<section aria-live="polite"><h2 id="nowh">読み込み中</h2><div id="now"></div></section>
-<section id="nextS"><h2>このあと受付が始まる病院</h2><div id="next" class="cards"></div></section>
+<section><h2 id="nowh" aria-live="polite">当番情報を読み込み中</h2><div id="now"><div aria-hidden="true"><div class="sk"><i style="width:60%"></i><i style="width:85%;height:34px"></i><i style="width:70%"></i><i style="height:62px"></i><i style="height:54px"></i></div><div class="sk s"><i style="width:55%;height:22px"></i><i style="width:75%;height:14px"></i></div><div class="sk s"><i style="width:55%;height:22px"></i><i style="width:75%;height:14px"></i></div><div class="sk s"><i style="width:55%;height:22px"></i><i style="width:75%;height:14px"></i></div></div></div></section>
+<section id="nextS" hidden><h2>このあと受付が始まる病院</h2><div id="next" class="cards"></div></section>
 
 <style>
 .pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -172,17 +188,19 @@ function slots(d,k){ // その日に始まる受付枠
  return o;
 }
 const hm=(ms,base)=>{const p=parts(ms);return(p.d>base?'翌':'')+p.t.replace(/^0/,'')};
-let SHOW=[],spOpen=false;
-function card(x,now,later){
+let SHOW=[],spOpen=false;const OP=new Set(),SK=$('now').innerHTML,put=(i,h)=>{const n=$(i);if(n._h!==h){n._h=h;n.innerHTML=h}};
+function card(x,now,later,how){
  const b=parts(x.s).d,m=Math.round((x.e-now)/6e4),left=later||x.er?'':m<60?`<b>あと${m}分で終了</b>`:m<180?`<b>あと約${Math.floor(m/60)}時間${m%60?m%60+'分':''}</b>`:'';
  const all24=x.er,q=km(x.p),time=all24?(x.er===2?'24時間救急（脳外科のみ）':'24時間救急'):(later&&b!==parts(now).d?lab(b)+' ':'')+hm(x.s,b)+'〜'+hm(x.e,b);
- return `<article class="c${later?' later':''}"><div class="m"><span>${x.a}　${time}</span><span>${left}${q===null?'':` <span class="km">直線 約${q<9.5?q.toFixed(1):Math.round(q)}km</span>`}</span></div><div class="n">${esc(x.n)}</div><p class="ad">${esc(x.p)}<br>${esc(x.x)}</p><div class="act"><a class="tel" href="tel:${esc(x.t.replace(/-/g,''))}">${esc(x.t)}</a><a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n+' '+x.p)}">地図</a></div><button class="show" data-i="${SHOW.push(x)-1}">傷病者に見せる（QR・外国語）</button>${later?'':`<button class="cp" data-c="${esc(x.n+'\n電話 '+x.t+'\n'+x.p+'\n受付 '+(all24?time:lab(b)+' '+time)+'\n※行く前に電話で確認してください')}">案内文をコピー</button>`}</article>`;
+ const dist=q===null?'':` <span class="km">直線 約${q<9.5?q.toFixed(1):Math.round(q)}km</span>`,key=esc(x.n+x.s),row=how==='row';
+ return (row?`<details class="r" data-k="${key}"${OP.has(x.n+x.s)?' open':''}><summary><span class="nm">${esc(x.n)}</span><span class="mt"><span>${x.a}　${time}</span>${left}${dist}</span></summary><p class="ad">`:`<article class="c${later?' later':''}${how==='top'?' top1':''}"><div class="m"><span>${x.a}　${time}</span><span>${left}${dist}</span></div><div class="n">${esc(x.n)}</div><p class="ad">`)+`${esc(x.p)}<br>${esc(x.x)}</p><div class="act"><a class="tel" href="tel:${esc(x.t.replace(/-/g,''))}">${esc(x.t)}</a><a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n+' '+x.p)}">地図</a></div><button class="show" data-i="${SHOW.push(x)-1}">傷病者に見せる（QR・外国語）</button>${later?'':`<button class="cp" data-c="${esc(x.n+'\n電話 '+x.t+'\n'+x.p+'\n受付 '+(all24?time:lab(b)+' '+time)+'\n※行く前に電話で確認してください')}">案内文をコピー</button>`}</${row?'details':'article'}>`;
 }
 function draw(){
  const now=at??Date.now(),p=parts(now);SHOW=[];
  $('clock').textContent=(at?'':'いま ')+lab(p.d)+' '+p.t+(at?' で表示中':'');
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));
  if(document.activeElement!==$('d'))$('d').value=p.d; if(document.activeElement!==$('h'))$('h').value=p.t;
+ document.documentElement.dataset.mode=mode;document.querySelectorAll('#md button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));document.querySelector('meta[name=theme-color]').content=mode==='asari'?'#17509e':'#c4122d';
  if(!D)return;
  const er=x=>!!x.er,far=x=>km(x.p)??999,asari=mode==='asari';
  const all=[-1,0,1].flatMap(n=>slots(add(p.d,n),kind));
@@ -200,10 +218,10 @@ function draw(){
  }
  if((kind==='内科'||kind==='小児科')&&p.t>='09:00'&&p.t<'17:00')(hide?P:N).push(['link','札幌の日中の当番は札幌市医師会のページで確認できます。']);
  if(isYE(p.d)&&p.t>='07:00'&&p.t<'09:00')N.push(['','小樽市夜間急病センターは、年末年始の朝は9:00まで受けている場合があります。電話 0134-22-4618']);
- document.documentElement.dataset.mode=mode;document.querySelectorAll('#md button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));document.querySelector('meta[name=theme-color]').content=asari?'#17509e':'#c4122d';
+ 
  $('nowh').textContent=(at?'この時刻':'いま')+(on.length?`受付中の${hide?'小樽の':''}病院 ${on.length}か所`:'受付中の病院は見つかりません');
- $('now').innerHTML=N.filter(n=>n[0]!=='link').map(n=>`<p class="note ${n[0]}">${esc(n[1])}</p>`).join('')+(on.length?`<div class="cards">${on.map(x=>card(x,now)).join('')}</div>`:'')+N.filter(n=>n[0]==='link').map(n=>`<p class="note"><a href="https://www.spmed.jp/shinryo/">${n[1]}</a></p>`).join('')+(sp.length||P.length?`<details class="sp"${spOpen?' open':''}><summary>札幌方面へ帰る人向け：札幌の病院${sp.length?` ${sp.length}か所`:''}</summary>${P.map(n=>`<p class="note ${n[0]==='link'?'':n[0]}">${n[0]==='link'?`<a href="https://www.spmed.jp/shinryo/">${n[1]}</a>`:esc(n[1])}</p>`).join('')}<div class="cards">${sp.map(x=>card(x,now)).join('')}</div></details>`:'');
- $('nextS').hidden=!nx.length;$('next').innerHTML=nx.map(x=>card(x,now,1)).join('');
+ put('now',N.filter(n=>n[0]!=='link').map(n=>`<p class="note ${n[0]}">${esc(n[1])}</p>`).join('')+(on.length?card(on[0],now,0,'top')+(on.length>1?`<div class="rest"><h3>ほか${on.length-1}か所（押すと電話・地図が出ます）</h3>${on.slice(1).map(x=>card(x,now,0,'row')).join('')}</div>`:''):'')+N.filter(n=>n[0]==='link').map(n=>`<p class="note"><a href="https://www.spmed.jp/shinryo/">${n[1]}</a></p>`).join('')+(sp.length||P.length?`<details class="sp"${spOpen?' open':''}><summary>札幌方面へ帰る人向け：札幌の病院${sp.length?` ${sp.length}か所`:''}</summary>${P.map(n=>`<p class="note ${n[0]==='link'?'':n[0]}">${n[0]==='link'?`<a href="https://www.spmed.jp/shinryo/">${n[1]}</a>`:esc(n[1])}</p>`).join('')}<div class="cards">${sp.map(x=>card(x,now)).join('')}</div></details>`:''));
+ $('nextS').hidden=!nx.length;put('next',nx.map(x=>card(x,now,1)).join(''));
  const lk=kind==='目鼻歯'?'外科':kind,L=D.duty.filter(x=>x.k===lk&&x.d>=add(p.d,-1)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:ord(a,b));
  $('lsum').textContent=`当番の一覧（${lk==='外科'?'ケガ・外科':lk}）`;
  $('list').innerHTML=L.map(x=>`<tr${x.d===p.d?' class="today"':''}><th>${lab(x.d)}</th><td>${x.a}</td><td>${esc(x.n)}<br>${esc(x.s.replace(/^0/,''))}〜${esc(x.e.replace('+0','翌'))}　${esc(x.t)}</td></tr>`).join('')||'<tr><td>これ以降の当番はありません</td></tr>';
@@ -240,21 +258,37 @@ function patient(){
  $('pw').innerHTML=TODO.map(t=>`<li><span class="ja">${t[0]}</span><br><span class="fo" lang="${tag}">${t[1][lang]}</span></li>`).join('');
  const q=qrcode(0,'M');q.addData(mapUrl(x));q.make();$('qi').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true,alt:'地図のQRコード'});
 }
-document.addEventListener('click',e=>{const b=e.target.closest('.show');if(b){cur=SHOW[b.dataset.i];patient();$('pt').showModal();$('pt').scrollTop=0}});
-document.addEventListener('toggle',e=>{if(e.target.classList?.contains('sp'))spOpen=e.target.open},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.show[data-i]');if(b){cur=SHOW[b.dataset.i];patient();$('pt').showModal();$('pt').scrollTop=0}});
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('sp'))spOpen=e.target.open;else if(e.target.classList?.contains('r'))OP[e.target.open?'add':'delete'](e.target.dataset.k)},true);
 const setMode=m=>{mode=m;try{localStorage.setItem('touban-mode',m)}catch(e){}draw()};
 $('md').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.m);if(hashMode()!==mode)history.replaceState(null,'','#'+mode)};
 addEventListener('hashchange',()=>{const m=hashMode();if(m)setMode(m)});
 $('lb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pc')return $('pt').close();lang=b.dataset.l;try{localStorage.setItem('touban-lang',lang)}catch(_){}patient();$('l-'+lang).focus()};
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;try{localStorage.setItem('touban-kind',kind)}catch(e){}draw()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;try{localStorage.setItem('touban-kind',kind)}catch(e){}draw();const y=document.querySelector('header').offsetHeight;if(scrollY>y)scrollTo(0,y)};
 const pick=()=>{if($('d').value&&$('h').value){at=J($('d').value,$('h').value);draw()}};
 $('d').onchange=$('h').onchange=pick;
 $('tm').onclick=()=>{at=(at??Date.now())+DAY;draw();scrollTo(0,0)};
 $('rs').onclick=()=>{at=null;draw();scrollTo(0,0)};
-document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='コピーしました'}catch(_){b.textContent='コピーできませんでした'}});
-document.documentElement.dataset.mode=mode;draw();
+document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='コピーしました'}catch(_){b.textContent='コピーできませんでした'}setTimeout(()=>{b.textContent='案内文をコピー'},2500)});
+document.addEventListener('touchstart',()=>{},{passive:true}); // iPhoneで押した反応を出すため
 const save=t=>{try{localStorage.setItem('touban-data',t)}catch(e){}};
-const load=()=>fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{D=JSON.parse(t);save(t);draw()}).catch(()=>{if(D)return;try{D=JSON.parse(localStorage.getItem('touban-data'))}catch(e){}if(D)draw();else $('nowh').textContent='当番情報を読み込めませんでした。011-221-8699 に確認してください'});
+const state=(s,t)=>{$('st').dataset.s=s;$('stt').textContent=t;$('re').hidden=s!=='off'};
+const ok=x=>{if(!x?.duty||!x.covered||!x.holidays||!x.checked)throw 0;return x};
+// 前回の内容があれば先に出し、裏で最新を取りに行く。sw.jsが保存分を返したときは x-touban-saved が付く
+try{D=ok(JSON.parse(localStorage.getItem('touban-data')))}catch(e){D=null}
+document.documentElement.dataset.mode=mode;draw();
+let seq=0;
+async function load(){
+ const n=++seq,c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+ if(D)state('load','前回の情報を表示中・更新中');else{state('load','読み込み中');$('nowh').textContent='当番情報を読み込み中';put('now',SK)}
+ let live=false;
+ try{const r=await fetch('data.json',{cache:'no-cache',signal:c.signal});if(!r.ok)throw 0;const x=await r.text(),j=ok(JSON.parse(x)),sv=r.headers.get('x-touban-saved');if(n!==seq)return;if(!sv||!D){D=j;save(x)}live=!sv}catch(e){}finally{clearTimeout(t)}
+ if(n!==seq)return;
+ if(D){draw();const d='（'+lab(D.checked).replace(/（.*/,'')+' 確認）',old=Date.now()-J(D.checked,'00:00')>=2*DAY;live?state('ok',(old?'確認が止まっています':'最新の情報です')+d):state('off',(navigator.onLine===false?'圏外':'通信不可')+'・前回の情報'+d.replace(' 確認',''));return}
+ state('off','読み込めませんでした');$('nowh').textContent='当番情報を読み込めませんでした';
+ put('now','<p class="note warn">電波のよい場所で「再読み込み」を押してください。急ぐときは、下の番号で受診できる病院を聞けます（24時間）。</p><div class="act" style="grid-template-columns:1fr"><a class="tel" href="tel:0112218699">011-221-8699</a><button class="show" id="re2">再読み込み</button></div>');
+}
+$('re').onclick=()=>load();document.addEventListener('click',e=>{if(e.target.id==='re2')load()});addEventListener('online',()=>load());
 load();setInterval(load,15*6e4);
 // 画面の常時点灯。別アプリから戻ると解除されるので取り直す
 let want=false,lock=null;

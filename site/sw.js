@@ -1,5 +1,5 @@
 // 通信できるときは常に最新、圏外なら最後に見た内容を出す
-const C = 'touban-v4', F = ['./', 'index.html', 'data.json', 'qrcode.js', 'manifest.webmanifest', 'icon-192.png'];
+const C = 'touban-v5', F = ['./', 'index.html', 'data.json', 'qrcode.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
@@ -10,7 +10,11 @@ self.addEventListener('fetch', e => {
       const r = await fetch(e.request.url, { cache: 'no-cache', signal: a.signal });
       if (r.ok) await c.put(e.request.url, r.clone());
       return r;
-    } catch (_) { return (await c.match(e.request.url)) || (await c.match('./')) || Response.error(); }
+    } catch (_) { 
+      const m = await c.match(e.request.url);
+      if (m && e.request.url.endsWith('data.json')) return new Response(await m.text(), { headers: { 'content-type': 'application/json', 'x-touban-saved': '1' } });
+      return m || (await c.match('./')) || Response.error();
+    }
     finally { clearTimeout(t); }
   })());
 });
