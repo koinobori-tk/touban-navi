@@ -1,0 +1,21 @@
+# 当番病院ナビ（オーンズ用）
+
+小樽・札幌の当番病院のうち、いま受付中のところを表示するWebアプリです。医師会やオーンズの公式アプリではありません。
+
+- `site/` … アプリ本体。GitHub Pagesで公開します。
+- `update.py` … 小樽市医師会と札幌市医師会のページから当番を読み、`site/data.json` を更新します。
+- `.github/workflows/update.yml` … 毎日2回（日本時間 5:17 と 12:17 ごろ）更新して公開します。
+
+## 準備
+
+Settings → Pages → Source を「GitHub Actions」にします。すぐ更新したいときは Actions →「当番情報の更新と公開」→ Run workflow を押します。
+
+## うまく動かないとき
+
+- 読めなかった分は前回のデータを残し、GitHubから失敗の通知が届きます。
+- 2日以上更新できないと、アプリの上部に警告が出ます。
+- 祝日は `site/data.json` の `holidays` に2028年3月まで入っています。それ以降は追加してください。
+
+## 確認
+
+`python3 tests/test_update.py`

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#c4122d"><meta name="robots" content="noindex">
+<title>当番病院ナビ（オーンズ用）</title>
+<meta name="claude:search" content="スキー場パトロール向けの当番病院早見ページ。いまの時刻に受付中の小樽・札幌の病院を、ケガ・内科・小児科・目鼻歯で切り替えて表示する。電話番号、住所、地図、受付終了までの残り時間、このあとの当番、日時を変えた確認ができる。赤い帯と大きな文字のスマホ向け画面。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141212);--ink:light-dark(#161313,#f6f2f1);--sub:light-dark(#5d5554,#b8adab);--red:light-dark(#c4122d,#c4122d);--redt:light-dark(#b50f28,#ff8c98);--line:light-dark(#d9d2d0,#3d3635);--soft:light-dark(#f6f1ef,#221e1d);--warn:light-dark(#ffe45c,#5a4a00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.w{max-width:1200px;margin:auto;padding-inline:16px}
+a{color:inherit}h2{font-size:21px;line-height:1.3;margin:0 0 10px}p{margin:0}
+button,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid #1f7ae0;outline-offset:2px}
+section{padding-block:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--red);color:#fff;padding-block:14px 0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:17px;margin:0}#clock{font-size:26px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:12px}
+.tabs button{border:0;min-height:52px;border-radius:8px 8px 0 0;background:#8f0a1e;color:#fff;font-weight:700;padding:4px}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.e119{background:var(--warn);padding-block:10px;font-size:15px}
+</style>
+<header><div class="w"><div class="top"><h1>当番病院ナビ（オーンズ用）</h1><div id="clock"></div></div>
+<div class="tabs" id="tabs" role="group" aria-label="症状">
+<button id="t0" data-k="外科">ケガ</button><button id="t1" data-k="内科">内科</button><button id="t2" data-k="小児科">小児科</button><button id="t3" data-k="目鼻歯">目・鼻・歯</button></div></div></header>
+<div class="e119"><div class="w">意識がおかしい・頭や首を強く打った・動かせないときは、病院探しより <a href="tel:119"><b>119</b></a></div></div>
+
+<style>
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.c{border:2px solid var(--ink);border-radius:12px;padding:14px}
+.c.later{border:1px solid var(--line)}
+.m{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}.m b{color:var(--redt)}
+.n{font-size:25px;font-weight:700;line-height:1.3;margin:4px 0;text-wrap:balance}
+.later .n{font-size:19px}
+.ad{color:var(--sub)}
+.act{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;margin-top:10px}
+.act a{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:9px;text-decoration:none;font-weight:700}
+.tel{background:var(--red);color:#fff;font-size:22px;font-variant-numeric:tabular-nums}
+.map{border:2px solid var(--ink)}
+.later .tel{background:var(--soft);color:var(--ink);font-size:18px}.later .map{border:1px solid var(--line)}
+.cp{border:0;background:none;padding:10px 0 0;min-height:44px;text-decoration:underline}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px}.note+*{margin-top:12px}*+.note{margin-top:12px}
+.warn{background:var(--warn)}
+</style>
+<main class="w">
+<p class="note warn" id="stale" hidden style="margin-top:16px"></p>
+<section aria-live="polite"><h2 id="nowh">読み込み中</h2><div id="now"></div></section>
+<section id="nextS"><h2>このあと受付が始まる病院</h2><div id="next" class="cards"></div></section>
+
+<style>
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pick label{font-size:14px;color:var(--sub)}.pick input{width:100%;min-height:48px;border:1px solid var(--ink);border-radius:9px;background:var(--bg);padding:8px;display:block}
+.pick button{min-height:48px;border-radius:9px;border:1px solid var(--ink);background:var(--bg);font-weight:700}
+</style>
+<section><h2>別の日時を調べる</h2><div class="pick">
+<label for="d">日付<input type="date" id="d"></label><label for="h">時刻<input type="time" id="h"></label>
+<button id="tm">明日の同じ時刻</button><button id="rs">いまに戻す</button></div></section>
+<section id="wakeS" hidden><h2>置きっぱなしで使う</h2><div class="pick" style="grid-template-columns:1fr"><button id="wake" aria-pressed="false">画面をつけたままにする</button></div><p class="ad" id="wmsg" style="margin-top:8px">詰所のタブレットなどを充電しながら使うとき用。時刻と当番は自動で切り替わります。</p></section>
+
+<section><h2>見つからないとき</h2><div class="cards">
+<div class="c later"><div class="m"><span>24時間・受診できる病院の案内</span></div><div class="n">北海道救急医療情報案内センター</div><p class="ad">医療相談は行っていません。固定電話からは 0120-20-8699</p><div class="act" style="grid-template-columns:1fr"><a class="tel" href="tel:0112218699">011-221-8699</a></div></div>
+<div class="c later"><div class="m"><span>19:00〜翌朝8:00</span></div><div class="n">子ども医療電話相談 #8000</div><div class="act" style="grid-template-columns:1fr"><a class="tel" href="tel:0112321599">011-232-1599</a></div></div></div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 6px 8px 0;border-top:1px solid var(--line);vertical-align:top}th{white-space:nowrap}
+tr.today{background:var(--soft)}summary{min-height:44px;font-weight:700;font-size:18px;cursor:pointer;padding-block:8px}
+footer{border-top:4px solid var(--red);padding-block:18px 40px;font-size:14px;color:var(--sub)}footer p+p{margin-top:8px}
+</style>
+<section><details><summary id="lsum">当番の一覧</summary><table><tbody id="list"></tbody></table></details></section>
+</main>
+<footer><div class="w"><p id="chk"></p>
+<p>当番は急に変わることがあります。行く前に必ず電話で確認してください。</p>
+<p>出典：<a href="https://www.otmed.or.jp/touban001/">小樽市医師会 休日当番表</a>、<a href="https://www.spmed.jp/shinryo/">札幌市医師会 夜間・休日診療案内</a>、<a href="https://www.city.sapporo.jp/kenko/wellness/iryou/toban.html">札幌市 救急当番</a>、小樽市・病院の公開情報。12月31日の小樽分は掲示された紙が出典です。</p>
+<p>札幌の内科・小児科の日中当番は数が多いため載せていません。札幌市医師会のページで確認できます。オーンズや医師会の公式ページではありません。</p></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DAY=864e5,W='日月火水木金土';
+// 日時はすべて日本時間で扱う
+const J=(d,t)=>Date.parse(d+'T'+t+':00+09:00');
+const parts=ms=>{const x=new Date(ms+9*36e5).toISOString();return{d:x.slice(0,10),t:x.slice(11,16)}};
+const add=(d,n)=>parts(J(d,'12:00')+n*DAY).d;
+const dow=d=>new Date(d+'T12:00:00Z').getUTCDay();
+const lab=d=>+d.slice(5,7)+'/'+ +d.slice(8)+'（'+W[dow(d)]+'）';
+let D=null,at=null,kind='外科';
+try{kind=localStorage.getItem('touban-kind')||kind}catch(e){}
+
+const isHol=d=>dow(d)===0||D.holidays.includes(d);
+const isYE=d=>/-12-31$|-01-0[123]$/.test(d);
+const hasDuty=d=>D.duty.some(x=>x.d===d&&x.a==='小樽');
+// 平日の通常外来（小樽の救急告示病院のうち外科・整形外科がある病院）
+const REG=[
+ ['札樽病院','0134-62-5851','小樽市銭函3丁目298',[['09:00','12:00'],['13:30','17:00']],'外科'],
+ ['済生会小樽病院','0134-25-4321','小樽市築港10-1',[['09:00','12:40'],['13:40','17:20']],'外科 内科'],
+ ['小樽市立病院','0134-25-1211','小樽市若松1丁目1-1',[['08:40','11:30'],['13:30','15:00']],'外科 内科 小児科'],
+ ['小樽協会病院','0134-23-6234','小樽市住ノ江1丁目6-15',[['08:30','17:10']],'外科 内科 小児科'],
+ ['小樽掖済会病院','0134-24-0325','小樽市稲穂1丁目4-1',[['08:30','11:00'],['13:30','15:00']],'外科 内科']];
+
+function slots(d,k){ // その日に始まる受付枠
+ const o=[],nx=add(d,1);
+ const push=(a,n,t,p,s,e,x)=>o.push({a,n,t,p,s:J(d,s),e:e[0]==='+'?J(nx,e.slice(1)):J(d,e),x});
+ if(k==='目鼻歯'){
+  const C=['札幌','札幌市夜間休日急病センター','011-641-4316','札幌市中央区大通西19丁目'];
+  push(...C,'19:00','23:00','目・耳・鼻・のど。予約は不要です');
+  push('札幌','札幌歯科医師会 口腔医療センター','011-511-7774','札幌市中央区南7条西10丁目','19:00','23:00','歯の痛み・口の中のケガ');
+  return o;
+ }
+ D.duty.filter(x=>x.d===d&&x.k===k).forEach(x=>push(x.a,x.n,x.t,x.p,x.s,x.e,'当番'));
+ push('小樽','小樽市夜間急病センター','0134-22-4618','小樽市住ノ江1丁目7-16',dow(d)===6?'14:00':'18:00',isHol(nx)?'+09:00':'+07:00','小樽の夜間はここだけです');
+ if(k!=='外科')push('札幌','札幌市夜間休日急病センター','011-641-4316','札幌市中央区大通西19丁目','19:00','+07:00','夜間は予約不要。受付は6:30まで');
+ if(dow(d)>0&&dow(d)<6&&!isHol(d)&&!isYE(d)&&!hasDuty(d))
+  REG.filter(r=>r[4].includes(k)).forEach(r=>r[3].forEach(h=>push('小樽',r[0],r[1],r[2],h[0],h[1],'通常の外来')));
+ return o;
+}
+const hm=(ms,base)=>{const p=parts(ms);return(p.d>base?'翌':'')+p.t.replace(/^0/,'')};
+function card(x,now,later){
+ const b=parts(x.s).d,m=Math.round((x.e-now)/6e4),left=later?'':m<60?`<b>あと${m}分で終了</b>`:m<180?`<b>あと約${Math.floor(m/60)}時間${m%60?m%60+'分':''}</b>`:'';
+ const time=(later&&b!==parts(now).d?lab(b)+' ':'')+hm(x.s,b)+'〜'+hm(x.e,b);
+ return `<article class="c${later?' later':''}"><div class="m"><span>${x.a}　${time}</span>${left}</div><div class="n">${esc(x.n)}</div><p class="ad">${esc(x.p)}<br>${esc(x.x)}</p><div class="act"><a class="tel" href="tel:${esc(x.t.replace(/-/g,''))}">${esc(x.t)}</a><a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n+' '+x.p)}">地図</a></div>${later?'':`<button class="cp" data-c="${esc(x.n+'\n電話 '+x.t+'\n'+x.p+'\n受付 '+lab(b)+' '+hm(x.s,b)+'〜'+hm(x.e,b)+'\n※行く前に電話で確認してください')}">案内文をコピー</button>`}</article>`;
+}
+function draw(){
+ const now=at??Date.now(),p=parts(now);
+ $('clock').textContent=(at?'':'いま ')+lab(p.d)+' '+p.t+(at?' で表示中':'');
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));
+ if(document.activeElement!==$('d'))$('d').value=p.d; if(document.activeElement!==$('h'))$('h').value=p.t;
+ if(!D)return;
+ const all=[-1,0,1].flatMap(n=>slots(add(p.d,n),kind));
+ const ord=(a,b)=>(a.a==='小樽'?0:1)-(b.a==='小樽'?0:1);
+ const on=all.filter(x=>x.s<=now&&now<x.e).sort(ord);
+ const nx=all.filter(x=>x.s>now&&x.s<now+DAY*.75).sort((a,b)=>a.s-b.s||ord(a,b)).slice(0,6);
+ const N=[];
+ const cov=D.covered,noO=p.d>cov.otaru.to||p.d<cov.otaru.from;
+ const dutyDay=p.t<'09:00'?add(p.d,-1):p.d;
+ if(noO)N.push(['warn','この日の小樽の休日当番は、まだ取り込んでいません。下の案内センターに確認してください。']);
+ if(kind==='外科'&&!cov.sapporo.includes(dutyDay))N.push(['warn','この日の札幌の外科当番は、まだ取り込んでいません。札幌へ行く人には下の案内センターを伝えてください。']);
+ if(kind!=='目鼻歯'&&!on.some(x=>x.a==='小樽')){
+  const f=nx.find(x=>x.a==='小樽');
+  N.push(['','小樽は、いま受付中の病院が見つかりません。'+(f?`次は ${parts(f.s).d!==p.d?lab(parts(f.s).d)+' ':''}${hm(f.s,parts(f.s).d)} から「${f.n}」です。`:'')+(dow(p.d)===6&&p.t<'14:00'?'土曜の午前は通常診療の医院があるので、電話で確認してください。':'')]);
+ }
+ if((kind==='内科'||kind==='小児科')&&p.t>='09:00'&&p.t<'17:00')N.push(['link','札幌の日中の当番は札幌市医師会のページで確認できます。']);
+ if(isYE(p.d)&&p.t>='07:00'&&p.t<'09:00')N.push(['','小樽市夜間急病センターは、年末年始の朝は9:00まで受けている場合があります。電話 0134-22-4618']);
+ $('nowh').textContent=(at?'この時刻':'いま')+(on.length?`受付中の病院 ${on.length}か所`:'受付中の病院は見つかりません');
+ $('now').innerHTML=N.filter(n=>n[0]!=='link').map(n=>`<p class="note ${n[0]}">${esc(n[1])}</p>`).join('')+(on.length?`<div class="cards">${on.map(x=>card(x,now)).join('')}</div>`:'')+N.filter(n=>n[0]==='link').map(n=>`<p class="note"><a href="https://www.spmed.jp/shinryo/">${n[1]}</a></p>`).join('');
+ $('nextS').hidden=!nx.length;$('next').innerHTML=nx.map(x=>card(x,now,1)).join('');
+ const lk=kind==='目鼻歯'?'外科':kind,L=D.duty.filter(x=>x.k===lk&&x.d>=add(p.d,-1)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:ord(a,b));
+ $('lsum').textContent=`当番の一覧（${lk==='外科'?'ケガ・外科':lk}）`;
+ $('list').innerHTML=L.map(x=>`<tr${x.d===p.d?' class="today"':''}><th>${lab(x.d)}</th><td>${x.a}</td><td>${esc(x.n)}<br>${esc(x.s.replace(/^0/,''))}〜${esc(x.e.replace('+0','翌'))}　${esc(x.t)}</td></tr>`).join('')||'<tr><td>これ以降の当番はありません</td></tr>';
+ const old=Math.floor((Date.now()-J(D.checked,'00:00'))/DAY);
+ $('chk').innerHTML=`<b>当番情報の最終確認：${lab(D.checked)}</b>`+(old>=2?`（${old}日前）`:'');
+ $('stale').hidden=old<2;$('stale').textContent=old<2?'':`当番情報が${old}日間更新されていません。必ず電話か 011-221-8699 で確認してください。`;
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;try{localStorage.setItem('touban-kind',kind)}catch(e){}draw()};
+const pick=()=>{if($('d').value&&$('h').value){at=J($('d').value,$('h').value);draw()}};
+$('d').onchange=$('h').onchange=pick;
+$('tm').onclick=()=>{at=(at??Date.now())+DAY;draw();scrollTo(0,0)};
+$('rs').onclick=()=>{at=null;draw();scrollTo(0,0)};
+document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='コピーしました'}catch(_){b.textContent='コピーできませんでした'}});
+draw();
+const save=t=>{try{localStorage.setItem('touban-data',t)}catch(e){}};
+const load=()=>fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{D=JSON.parse(t);save(t);draw()}).catch(()=>{if(D)return;try{D=JSON.parse(localStorage.getItem('touban-data'))}catch(e){}if(D)draw();else $('nowh').textContent='当番情報を読み込めませんでした。011-221-8699 に確認してください'});
+load();setInterval(load,15*6e4);
+// 画面の常時点灯。別アプリから戻ると解除されるので取り直す
+let want=false,lock=null;
+const wake=async()=>{try{if(want&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!want&&lock)await lock.release()}catch(e){want=false;$('wmsg').textContent='この端末では点灯を保てませんでした。端末の設定で画面の自動消灯を「なし」にしてください。'}
+ $('wake').setAttribute('aria-pressed',want);$('wake').textContent=want?'点灯中（押すと解除）':'画面をつけたままにする'};
+if('wakeLock'in navigator)$('wakeS').hidden=false;
+$('wake').onclick=()=>{want=!want;wake()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){load();draw();if(want)wake()}});
+if('serviceWorker'in navigator&&location.hostname.endsWith('.github.io')||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
+let last='';setInterval(()=>{const t=parts(Date.now()).t;if(at===null&&t!==last){last=t;draw()}},5000);
+}
+</script></body></html>
