@@ -3,6 +3,7 @@
 小樽・札幌の当番病院のうち、いま受付中のところを表示するWebアプリです。医師会やオーンズの公式アプリではありません。
 
 - `site/` … アプリ本体。GitHub Pagesで公開します。
+- `site/qrcode.js` … QRコード生成（qrcode-generator 1.4.4、Kazuhiko Arase、MITライセンス）。
 - `update.py` … 小樽市医師会と札幌市医師会のページから当番を読み、`site/data.json` を更新します。
 - `.github/workflows/update.yml` … 毎日2回（日本時間 5:17 と 12:17 ごろ）更新して公開します。
 

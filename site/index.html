@@ -44,6 +44,8 @@ h1{font-size:17px;margin:0}#clock{font-size:26px;font-weight:700;line-height:1.2
 .tel{background:var(--red);color:#fff;font-size:22px;font-variant-numeric:tabular-nums}
 .map{border:2px solid var(--ink)}
 .later .tel{background:var(--soft);color:var(--ink);font-size:18px}.later .map{border:1px solid var(--line)}
+.show{width:100%;min-height:54px;margin-top:8px;border:2px solid var(--ink);border-radius:9px;background:var(--bg);font-weight:700}
+.later .show{border:1px solid var(--line);min-height:48px}
 .cp{border:0;background:none;padding:10px 0 0;min-height:44px;text-decoration:underline}
 .note{background:var(--soft);border-radius:10px;padding:12px 14px}.note+*{margin-top:12px}*+.note{margin-top:12px}
 .warn{background:var(--warn)}
@@ -74,11 +76,32 @@ footer{border-top:4px solid var(--red);padding-block:18px 40px;font-size:14px;co
 </style>
 <section><details><summary id="lsum">当番の一覧</summary><table><tbody id="list"></tbody></table></details></section>
 </main>
+<style>
+#pt{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:#fff;color:#161313;color-scheme:light}
+.pin{max-width:900px;margin:auto;padding:0 16px 32px}
+.bar{position:sticky;top:0;background:#fff;display:flex;gap:6px;flex-wrap:wrap;padding-block:10px;z-index:1}
+.bar button{min-height:44px;padding:4px 11px;border:1px solid #161313;border-radius:9px;background:#fff;color:#161313}
+.bar [aria-pressed=true]{background:#161313;color:#fff}
+.bar #pc{margin-left:auto;background:#c4122d;border-color:#c4122d;color:#fff;font-weight:700}
+#pt h2{font-size:30px;line-height:1.25;margin:6px 0 0;text-wrap:balance}
+.pg{display:grid;gap:16px;margin-top:12px}
+#qr{text-align:center}#qr svg{width:min(100%,270px);height:auto;display:block;margin:auto}
+.ja{font-weight:700}.fo{color:#3d3635}#pt dl{margin:0}#pt dt{font-size:14px;color:#5d5554}#pt dd{margin:0 0 12px;font-size:20px;line-height:1.35;font-variant-numeric:tabular-nums}
+#pt ul{list-style:none;margin:0;padding:0}#pt li{border-top:1px solid #d9d2d0;padding:10px 0}
+#pt li:last-child{background:#ffe45c;border:0;padding:12px;border-radius:9px}
+@media(min-width:720px){.pg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#qr svg{width:min(100%,380px)}#pw{grid-column:1/-1}}
+</style>
+<dialog id="pt" aria-labelledby="pn"><div class="pin"><div class="bar" id="lb"></div>
+<p><span class="ja">この病院へ行ってください</span><br><span class="fo" data-t="go"></span></p><h2 id="pn"></h2>
+<div class="pg"><div id="qr"><div id="qi"></div><p><span class="ja">スマホで読み取ると地図が開きます</span><br><span class="fo" data-t="scan"></span></p></div>
+<dl><dt>住所 <span data-t="addr"></span></dt><dd id="pa"></dd><dt>電話 <span data-t="tel"></span></dt><dd id="pp"></dd><dt>受付時間 <span data-t="hrs"></span></dt><dd id="ph"></dd></dl>
+<ul id="pw"></ul></div></div></dialog>
 <footer><div class="w"><p id="chk"></p>
 <p>当番は急に変わることがあります。行く前に必ず電話で確認してください。</p>
 <p>出典：<a href="https://www.otmed.or.jp/touban001/">小樽市医師会 休日当番表</a>、<a href="https://www.spmed.jp/shinryo/">札幌市医師会 夜間・休日診療案内</a>、<a href="https://www.city.sapporo.jp/kenko/wellness/iryou/toban.html">札幌市 救急当番</a>、<a href="https://www.otmed.or.jp/yakan/">小樽市夜間急病センター</a>。平日の外来と札樽病院の24時間救急は各病院の公式ページ（12月31日に確認）。</p>
 <p>札幌の内科・小児科の日中当番は数が多いため載せていません。札幌市医師会のページで確認できます。オーンズや医師会の公式ページではありません。</p></div></footer>
 
+<script src="qrcode.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -129,13 +152,14 @@ function slots(d,k){ // その日に始まる受付枠
  return o;
 }
 const hm=(ms,base)=>{const p=parts(ms);return(p.d>base?'翌':'')+p.t.replace(/^0/,'')};
+let SHOW=[];
 function card(x,now,later){
  const b=parts(x.s).d,m=Math.round((x.e-now)/6e4),left=later||x.n==='札樽病院'&&x.e-x.s===DAY?'':m<60?`<b>あと${m}分で終了</b>`:m<180?`<b>あと約${Math.floor(m/60)}時間${m%60?m%60+'分':''}</b>`:'';
  const all24=x.e-x.s===DAY&&x.n==='札樽病院',time=all24?'24時間救急':(later&&b!==parts(now).d?lab(b)+' ':'')+hm(x.s,b)+'〜'+hm(x.e,b);
- return `<article class="c${later?' later':''}"><div class="m"><span>${x.a}　${time}</span>${left}</div><div class="n">${esc(x.n)}</div><p class="ad">${esc(x.p)}<br>${esc(x.x)}</p><div class="act"><a class="tel" href="tel:${esc(x.t.replace(/-/g,''))}">${esc(x.t)}</a><a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n+' '+x.p)}">地図</a></div>${later?'':`<button class="cp" data-c="${esc(x.n+'\n電話 '+x.t+'\n'+x.p+'\n受付 '+(all24?time:lab(b)+' '+time)+'\n※行く前に電話で確認してください')}">案内文をコピー</button>`}</article>`;
+ return `<article class="c${later?' later':''}"><div class="m"><span>${x.a}　${time}</span>${left}</div><div class="n">${esc(x.n)}</div><p class="ad">${esc(x.p)}<br>${esc(x.x)}</p><div class="act"><a class="tel" href="tel:${esc(x.t.replace(/-/g,''))}">${esc(x.t)}</a><a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n+' '+x.p)}">地図</a></div><button class="show" data-i="${SHOW.push(x)-1}">傷病者に見せる（QR・外国語）</button>${later?'':`<button class="cp" data-c="${esc(x.n+'\n電話 '+x.t+'\n'+x.p+'\n受付 '+(all24?time:lab(b)+' '+time)+'\n※行く前に電話で確認してください')}">案内文をコピー</button>`}</article>`;
 }
 function draw(){
- const now=at??Date.now(),p=parts(now);
+ const now=at??Date.now(),p=parts(now);SHOW=[];
  $('clock').textContent=(at?'':'いま ')+lab(p.d)+' '+p.t+(at?' で表示中':'');
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));
  if(document.activeElement!==$('d'))$('d').value=p.d; if(document.activeElement!==$('h'))$('h').value=p.t;
@@ -166,6 +190,36 @@ function draw(){
  $('chk').innerHTML=`<b>当番情報の最終確認：${lab(D.checked)}</b>`+(old>=2?`（${old}日前）`:'');
  $('stale').hidden=old<2;$('stale').textContent=old<2?'':`当番情報が${old}日間更新されていません。必ず電話か 011-221-8699 で確認してください。`;
 }
+// 傷病者に見せる画面。日本語は常に出し、選んだ言語を添える
+const LG={en:['English','en-GB'],zh:['简体中文','zh-CN'],tw:['繁體中文','zh-TW'],ko:['한국어','ko-KR'],th:['ไทย','th-TH-u-ca-gregory']};
+const TX={
+ go:{en:'Please go to this hospital',zh:'请前往这家医院',tw:'請前往這家醫院',ko:'이 병원으로 가 주세요',th:'กรุณาไปที่โรงพยาบาลนี้'},
+ scan:{en:'Scan with your phone to open the map',zh:'用手机扫描即可打开地图',tw:'用手機掃描即可開啟地圖',ko:'휴대폰으로 스캔하면 지도가 열립니다',th:'สแกนด้วยโทรศัพท์เพื่อเปิดแผนที่'},
+ addr:{en:'Address',zh:'地址',tw:'地址',ko:'주소',th:'ที่อยู่'},
+ tel:{en:'Phone',zh:'电话',tw:'電話',ko:'전화',th:'โทรศัพท์'},
+ hrs:{en:'Reception hours',zh:'接诊时间',tw:'掛號時間',ko:'접수 시간',th:'เวลารับผู้ป่วย'},
+ h24:{en:'Emergency care, 24 hours',zh:'24小时急诊',tw:'24小時急診',ko:'24시간 응급 진료',th:'ฉุกเฉินตลอด 24 ชั่วโมง'},
+ nx:{en:'next day',zh:'次日',tw:'隔天',ko:'다음 날',th:'วันถัดไป'}};
+const TODO=[
+ ['地図に「営業時間外」と出ても、当番で受け付けていることがあります。電話で確認してください。',{en:'The map may say “Closed”, but the hospital may still be open as today’s duty hospital. Check by phone.',zh:'即使地图显示“已打烊”，该医院也可能正在值班接诊。请打电话确认。',tw:'即使地圖顯示「已打烊」，該醫院也可能正在值班看診。請打電話確認。',ko:'지도에 ‘영업 종료’로 나와도 당번 병원으로 진료 중일 수 있습니다. 전화로 확인해 주세요.',th:'แม้แผนที่จะแสดงว่า “ปิด” โรงพยาบาลอาจเปิดรับผู้ป่วยตามเวร กรุณาโทรสอบถาม'}],
+ ['行く前に必ず病院へ電話してください。',{en:'Always call the hospital before you go.',zh:'前往之前，请务必先给医院打电话。',tw:'前往之前，請務必先打電話給醫院。',ko:'가기 전에 반드시 병원에 전화해 주세요.',th:'กรุณาโทรหาโรงพยาบาลก่อนไปทุกครั้ง'}],
+ ['保険証・パスポート・お金やカードを持って行ってください。',{en:'Bring your insurance card or travel insurance details, passport, and cash or a card.',zh:'请携带保险证或旅行保险资料、护照，以及现金或银行卡。',tw:'請攜帶健保卡或旅遊保險資料、護照，以及現金或信用卡。',ko:'보험증 또는 여행자 보험 서류, 여권, 현금이나 카드를 가져가세요.',th:'นำบัตรประกันหรือเอกสารประกันการเดินทาง หนังสือเดินทาง และเงินสดหรือบัตรไปด้วย'}],
+ ['タクシーの運転手さんへ：上の住所までお願いします。',{en:'Show this screen to the taxi driver.',zh:'请把此画面给出租车司机看。',tw:'請把此畫面給計程車司機看。',ko:'이 화면을 택시 기사님께 보여 주세요.',th:'แสดงหน้าจอนี้ให้คนขับแท็กซี่ดู'}],
+ ['具合が急に悪くなったら119番に電話してください（救急車）。',{en:'If you suddenly get worse, call 119 for an ambulance.',zh:'如果病情突然恶化，请拨打119叫救护车。',tw:'如果病情突然惡化，請撥打119叫救護車。',ko:'상태가 갑자기 나빠지면 119에 전화해 구급차를 부르세요.',th:'หากอาการแย่ลงกะทันหัน โทร 119 เรียกรถพยาบาล'}]];
+let lang='en',cur=null;try{const v=localStorage.getItem('touban-lang');if(LG[v])lang=v}catch(e){}
+const mapUrl=x=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.n+' '+x.p);
+function patient(){
+ const x=cur,b=parts(x.s).d,e=parts(x.e),T=k=>TX[k][lang],tag=LG[lang][1],h24=x.e-x.s===DAY&&x.n==='札樽病院';
+ $('lb').innerHTML=Object.entries(LG).map(([k,v])=>`<button id="l-${k}" data-l="${k}" lang="${v[1]}" aria-pressed="${k===lang}">${v[0]}</button>`).join('')+'<button id="pc">閉じる</button>';
+ document.querySelectorAll('#pt [data-t]').forEach(n=>{n.textContent=T(n.dataset.t);n.lang=tag});
+ $('pn').textContent=x.n;$('pa').textContent=x.p;$('pp').textContent=x.t;
+ const day=new Intl.DateTimeFormat(tag,{month:'short',day:'numeric',weekday:'short',timeZone:'Asia/Tokyo'}).format(x.s),st=parts(x.s).t.replace(/^0/,''),en=e.t.replace(/^0/,'');
+ $('ph').innerHTML=h24?`24時間救急<br><span class="fo" lang="${tag}">${T('h24')}</span>`:`${lab(b)} ${hm(x.s,b)}〜${hm(x.e,b)}<br><span class="fo" lang="${tag}">${day}, ${st} – ${e.d>b?T('nx')+' ':''}${en}</span>`;
+ $('pw').innerHTML=TODO.map(t=>`<li><span class="ja">${t[0]}</span><br><span class="fo" lang="${tag}">${t[1][lang]}</span></li>`).join('');
+ const q=qrcode(0,'M');q.addData(mapUrl(x));q.make();$('qi').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true,alt:'地図のQRコード'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.show');if(b){cur=SHOW[b.dataset.i];patient();$('pt').showModal();$('pt').scrollTop=0}});
+$('lb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pc')return $('pt').close();lang=b.dataset.l;try{localStorage.setItem('touban-lang',lang)}catch(_){}patient();$('l-'+lang).focus()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;try{localStorage.setItem('touban-kind',kind)}catch(e){}draw()};
 const pick=()=>{if($('d').value&&$('h').value){at=J($('d').value,$('h').value);draw()}};
 $('d').onchange=$('h').onchange=pick;
