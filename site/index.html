@@ -76,7 +76,7 @@ footer{border-top:4px solid var(--red);padding-block:18px 40px;font-size:14px;co
 </main>
 <footer><div class="w"><p id="chk"></p>
 <p>当番は急に変わることがあります。行く前に必ず電話で確認してください。</p>
-<p>出典：<a href="https://www.otmed.or.jp/touban001/">小樽市医師会 休日当番表</a>、<a href="https://www.spmed.jp/shinryo/">札幌市医師会 夜間・休日診療案内</a>、<a href="https://www.city.sapporo.jp/kenko/wellness/iryou/toban.html">札幌市 救急当番</a>、小樽市・病院の公開情報。12月31日の小樽分は掲示された紙が出典です。</p>
+<p>出典：<a href="https://www.otmed.or.jp/touban001/">小樽市医師会 休日当番表</a>、<a href="https://www.spmed.jp/shinryo/">札幌市医師会 夜間・休日診療案内</a>、<a href="https://www.city.sapporo.jp/kenko/wellness/iryou/toban.html">札幌市 救急当番</a>、<a href="https://www.otmed.or.jp/yakan/">小樽市夜間急病センター</a>。平日の外来と札樽病院の24時間救急は各病院の公式ページ（12月31日に確認）。</p>
 <p>札幌の内科・小児科の日中当番は数が多いため載せていません。札幌市医師会のページで確認できます。オーンズや医師会の公式ページではありません。</p></div></footer>
 
 <script>
@@ -93,15 +93,23 @@ let D=null,at=null,kind='外科';
 try{kind=localStorage.getItem('touban-kind')||kind}catch(e){}
 
 const isHol=d=>dow(d)===0||D.holidays.includes(d);
-const isYE=d=>/-12-31$|-01-0[123]$/.test(d);
+const isYE=d=>/-12-(29|30|31)$|-01-0[123]$/.test(d);
 const hasDuty=d=>D.duty.some(x=>x.d===d&&x.a==='小樽');
-// 平日の通常外来（小樽の救急告示病院のうち外科・整形外科がある病院）
-const REG=[
- ['札樽病院','0134-62-5851','小樽市銭函3丁目298',[['09:00','12:00'],['13:30','17:00']],'外科'],
- ['済生会小樽病院','0134-25-4321','小樽市築港10-1',[['09:00','12:40'],['13:40','17:20']],'外科 内科'],
- ['小樽市立病院','0134-25-1211','小樽市若松1丁目1-1',[['08:40','11:30'],['13:30','15:00']],'外科 内科 小児科'],
- ['小樽協会病院','0134-23-6234','小樽市住ノ江1丁目6-15',[['08:30','17:10']],'外科 内科 小児科'],
- ['小樽掖済会病院','0134-24-0325','小樽市稲穂1丁目4-1',[['08:30','11:00'],['13:30','15:00']],'外科 内科']];
+// 平日の外来。2026-12-31に各病院の公式ページで確認した受付時間。w: 1=月…5=金
+const S=['札樽病院','0134-62-5851','小樽市銭函3丁目298'],M=['小樽市立病院','0134-25-1211','小樽市若松1丁目1-1'],Z=['済生会小樽病院','0134-25-4321','小樽市築港10-1'],E=['小樽掖済会病院','0134-24-0325','小樽市稲穂1丁目4-1'],K=['小樽協会病院','0134-23-6234','小樽市住ノ江1丁目6-15'];
+const REG={
+ '外科':[
+  [S,'1234','09:00','11:30','整形外科の外来'],[S,'5','09:00','10:30','整形外科の外来（新患の受付時間）'],
+  [Z,'12345','08:50','11:30','整形外科の外来'],[Z,'12345','12:40','15:00','整形外科の外来（初診の受付時間）'],
+  [M,'12345','08:00','10:30','整形外科の外来'],[M,'14','13:00','14:30','整形外科の外来'],
+  [E,'125','08:30','10:30','整形外科の外来'],[E,'145','14:00','15:30','整形外科の外来']],
+ '内科':[
+  [S,'12345','09:00','11:30','内科の外来'],[S,'1235','13:30','16:30','内科の外来'],
+  [Z,'12345','08:50','11:30','外来（曜日により休診あり）'],[Z,'12345','12:40','15:00','外来（初診の受付時間。曜日により休診あり）'],
+  [K,'12345','08:30','11:00','外来（曜日により休診あり）'],
+  [E,'12345','08:30','11:00','外来（曜日により休診あり）'],[E,'12345','13:30','15:00','外来（曜日により休診あり）']],
+ '小児科':[[M,'12345','08:00','11:00','小児科の外来'],[M,'12345','13:00','15:00','小児科の外来']]};
+const OFF={'2027-02-26':'札樽病院'}; // 整形外科の休診日
 
 function slots(d,k){ // その日に始まる受付枠
  const o=[],nx=add(d,1);
@@ -113,17 +121,18 @@ function slots(d,k){ // その日に始まる受付枠
   return o;
  }
  D.duty.filter(x=>x.d===d&&x.k===k).forEach(x=>push(x.a,x.n,x.t,x.p,x.s,x.e,x.note||'当番'));
- push('小樽','小樽市夜間急病センター','0134-22-4618','小樽市住ノ江1丁目7-16',dow(d)===6?'14:00':'18:00',isHol(nx)?'+09:00':'+07:00','小樽の夜間はここだけです');
+ push('小樽','小樽市夜間急病センター','0134-22-4618','小樽市住ノ江1丁目7-16',dow(d)===6&&!isHol(d)&&!isYE(d)?'14:00':'18:00',isHol(nx)?'+09:00':'+07:00','小樽の夜間の当番です');
+ if(k!=='小児科')push('小樽',...S,'00:00','+00:00','24時間の救急対応。当直医が専門外のことがあるので、必ず先に電話');
  if(k!=='外科')push('札幌','札幌市夜間休日急病センター','011-641-4316','札幌市中央区大通西19丁目','19:00','+07:00','夜間は予約不要。受付は6:30まで');
  if(dow(d)>0&&dow(d)<6&&!isHol(d)&&!isYE(d)&&!hasDuty(d))
-  REG.filter(r=>r[4].includes(k)).forEach(r=>r[3].forEach(h=>push('小樽',r[0],r[1],r[2],h[0],h[1],'通常の外来')));
+  REG[k].filter(r=>r[1].includes(dow(d))&&!(k==='外科'&&OFF[d]===r[0][0])).forEach(r=>push('小樽',...r[0],r[2],r[3],r[4]+'。電話で確認してから'));
  return o;
 }
 const hm=(ms,base)=>{const p=parts(ms);return(p.d>base?'翌':'')+p.t.replace(/^0/,'')};
 function card(x,now,later){
- const b=parts(x.s).d,m=Math.round((x.e-now)/6e4),left=later?'':m<60?`<b>あと${m}分で終了</b>`:m<180?`<b>あと約${Math.floor(m/60)}時間${m%60?m%60+'分':''}</b>`:'';
- const time=(later&&b!==parts(now).d?lab(b)+' ':'')+hm(x.s,b)+'〜'+hm(x.e,b);
- return `<article class="c${later?' later':''}"><div class="m"><span>${x.a}　${time}</span>${left}</div><div class="n">${esc(x.n)}</div><p class="ad">${esc(x.p)}<br>${esc(x.x)}</p><div class="act"><a class="tel" href="tel:${esc(x.t.replace(/-/g,''))}">${esc(x.t)}</a><a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n+' '+x.p)}">地図</a></div>${later?'':`<button class="cp" data-c="${esc(x.n+'\n電話 '+x.t+'\n'+x.p+'\n受付 '+lab(b)+' '+hm(x.s,b)+'〜'+hm(x.e,b)+'\n※行く前に電話で確認してください')}">案内文をコピー</button>`}</article>`;
+ const b=parts(x.s).d,m=Math.round((x.e-now)/6e4),left=later||x.n==='札樽病院'&&x.e-x.s===DAY?'':m<60?`<b>あと${m}分で終了</b>`:m<180?`<b>あと約${Math.floor(m/60)}時間${m%60?m%60+'分':''}</b>`:'';
+ const all24=x.e-x.s===DAY&&x.n==='札樽病院',time=all24?'24時間救急':(later&&b!==parts(now).d?lab(b)+' ':'')+hm(x.s,b)+'〜'+hm(x.e,b);
+ return `<article class="c${later?' later':''}"><div class="m"><span>${x.a}　${time}</span>${left}</div><div class="n">${esc(x.n)}</div><p class="ad">${esc(x.p)}<br>${esc(x.x)}</p><div class="act"><a class="tel" href="tel:${esc(x.t.replace(/-/g,''))}">${esc(x.t)}</a><a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n+' '+x.p)}">地図</a></div>${later?'':`<button class="cp" data-c="${esc(x.n+'\n電話 '+x.t+'\n'+x.p+'\n受付 '+(all24?time:lab(b)+' '+time)+'\n※行く前に電話で確認してください')}">案内文をコピー</button>`}</article>`;
 }
 function draw(){
  const now=at??Date.now(),p=parts(now);
@@ -131,18 +140,19 @@ function draw(){
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));
  if(document.activeElement!==$('d'))$('d').value=p.d; if(document.activeElement!==$('h'))$('h').value=p.t;
  if(!D)return;
+ const er=x=>x.e-x.s===DAY&&x.n==='札樽病院';
  const all=[-1,0,1].flatMap(n=>slots(add(p.d,n),kind));
- const ord=(a,b)=>(a.a==='小樽'?0:1)-(b.a==='小樽'?0:1);
+ const rk=x=>x.a!=='小樽'?2:er(x)?1:0,ord=(a,b)=>rk(a)-rk(b);
  const on=all.filter(x=>x.s<=now&&now<x.e).sort(ord);
- const nx=all.filter(x=>x.s>now&&x.s<now+DAY*.75).sort((a,b)=>a.s-b.s||ord(a,b)).slice(0,6);
+ const nx=all.filter(x=>!er(x)&&x.s>now&&x.s<now+DAY*.75).sort((a,b)=>a.s-b.s||ord(a,b)).slice(0,6);
  const N=[];
  const cov=D.covered,noO=p.d>cov.otaru.to||p.d<cov.otaru.from;
  const dutyDay=p.t<'09:00'?add(p.d,-1):p.d;
  if(noO)N.push(['warn','この日の小樽の休日当番は、まだ取り込んでいません。下の案内センターに確認してください。']);
  if(kind==='外科'&&!cov.sapporo.includes(dutyDay))N.push(['warn','この日の札幌の外科当番は、まだ取り込んでいません。札幌へ行く人には下の案内センターを伝えてください。']);
- if(kind!=='目鼻歯'&&!on.some(x=>x.a==='小樽')){
+ if(kind!=='目鼻歯'&&!on.some(x=>x.a==='小樽'&&!er(x))){
   const f=nx.find(x=>x.a==='小樽');
-  N.push(['','小樽は、いま受付中の病院が見つかりません。'+(f?`次は ${parts(f.s).d!==p.d?lab(parts(f.s).d)+' ':''}${hm(f.s,parts(f.s).d)} から「${f.n}」です。`:'')+(dow(p.d)===6&&p.t<'14:00'?'土曜の午前は通常診療の医院があるので、電話で確認してください。':'')]);
+  N.push(['','小樽の当番と外来は、いまの時間は受付がありません。'+(f?`次は ${parts(f.s).d!==p.d?lab(parts(f.s).d)+' ':''}${hm(f.s,parts(f.s).d)} から「${f.n}」です。`:'')+(dow(p.d)===6&&!isYE(p.d)&&!isHol(p.d)&&p.t<'14:00'?'土曜の午前は通常診療の医院があるので、電話で確認してください。':'')]);
  }
  if((kind==='内科'||kind==='小児科')&&p.t>='09:00'&&p.t<'17:00')N.push(['link','札幌の日中の当番は札幌市医師会のページで確認できます。']);
  if(isYE(p.d)&&p.t>='07:00'&&p.t<'09:00')N.push(['','小樽市夜間急病センターは、年末年始の朝は9:00まで受けている場合があります。電話 0134-22-4618']);
