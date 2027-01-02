@@ -1,5 +1,5 @@
 // 通信できるときは常に最新、圏外なら最後に見た内容を出す
-const C = 'touban-v5', F = ['./', 'index.html', 'data.json', 'qrcode.js', 'manifest.webmanifest', 'icon-192.png'];
+const C = 'touban-v6', F = ['./', 'index.html', 'data.json', 'qrcode.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

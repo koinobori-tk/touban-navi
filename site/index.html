@@ -180,20 +180,20 @@ function slots(d,k){ // その日に始まる受付枠
  }
  D.duty.filter(x=>x.d===d&&x.k===k).forEach(x=>push(x.a,x.n,x.t,x.p,x.s,x.e,x.note||'当番'));
  push('小樽','小樽市夜間急病センター','0134-22-4618','小樽市住ノ江1丁目7-16',dow(d)===6&&!isHol(d)&&!isYE(d)?'14:00':'18:00',isHol(nx)?'+09:00':'+07:00','小樽の夜間の当番です');
- if(k!=='小児科')push('小樽',...S,'00:00','+00:00','24時間の救急対応。当直医が専門外のことがあるので、必ず先に電話',1);
- if(k==='外科')push('小樽',...C,'00:00','+00:00','脳神経外科だけの24時間救急。骨折などは時間外の対象外。必ず先に電話',2);
+ if(k!=='小児科')push('小樽',...S,'00:00','+00:00','時間外は救急だけ。当直医が診るので、整形外科などの専門とは限りません',1);
+ if(k==='外科')push('小樽',...C,'00:00','+00:00','時間外は脳神経外科の救急だけ。骨折などは診てもらえません',2);
  if(k!=='外科')push('札幌','札幌市夜間休日急病センター','011-641-4316','札幌市中央区大通西19丁目','19:00','+07:00','夜間は予約不要。受付は6:30まで');
  if(dow(d)>0&&!isHol(d)&&!isYE(d)&&!hasDuty(d))
   REG[k].filter(r=>r[1].includes(dow(d))&&!(k==='外科'&&OFF[d]===r[0][0])&&Math.ceil(+d.slice(8)/7)!==r[5]).forEach(r=>push('小樽',...r[0],r[2],r[3],r[4]+'。電話で確認してから'));
  return o;
 }
 const hm=(ms,base)=>{const p=parts(ms);return(p.d>base?'翌':'')+p.t.replace(/^0/,'')};
-let SHOW=[],spOpen=false;const OP=new Set(),SK=$('now').innerHTML,put=(i,h)=>{const n=$(i);if(n._h!==h){n._h=h;n.innerHTML=h}};
+let SHOW=[],spOpen=false,emOpen=false;const OP=new Set(),SK=$('now').innerHTML,put=(i,h)=>{const n=$(i);if(n._h!==h){n._h=h;n.innerHTML=h}};
 function card(x,now,later,how){
  const b=parts(x.s).d,m=Math.round((x.e-now)/6e4),left=later||x.er?'':m<60?`<b>あと${m}分で終了</b>`:m<180?`<b>あと約${Math.floor(m/60)}時間${m%60?m%60+'分':''}</b>`:'';
  const all24=x.er,q=km(x.p),time=all24?(x.er===2?'24時間救急（脳外科のみ）':'24時間救急'):(later&&b!==parts(now).d?lab(b)+' ':'')+hm(x.s,b)+'〜'+hm(x.e,b);
  const dist=q===null?'':` <span class="km">直線 約${q<9.5?q.toFixed(1):Math.round(q)}km</span>`,key=esc(x.n+x.s),row=how==='row';
- return (row?`<details class="r" data-k="${key}"${OP.has(x.n+x.s)?' open':''}><summary><span class="nm">${esc(x.n)}</span><span class="mt"><span>${x.a}　${time}</span>${left}${dist}</span></summary><p class="ad">`:`<article class="c${later?' later':''}${how==='top'?' top1':''}"><div class="m"><span>${x.a}　${time}</span><span>${left}${dist}</span></div><div class="n">${esc(x.n)}</div><p class="ad">`)+`${esc(x.p)}<br>${esc(x.x)}</p><div class="act"><a class="tel" href="tel:${esc(x.t.replace(/-/g,''))}">${esc(x.t)}</a><a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n+' '+x.p)}">地図</a></div><button class="show" data-i="${SHOW.push(x)-1}">傷病者に見せる（QR・外国語）</button>${later?'':`<button class="cp" data-c="${esc(x.n+'\n電話 '+x.t+'\n'+x.p+'\n受付 '+(all24?time:lab(b)+' '+time)+'\n※行く前に電話で確認してください')}">案内文をコピー</button>`}</${row?'details':'article'}>`;
+ return (row?`<details class="r" data-k="${key}"${OP.has(x.n+x.s)?' open':''}><summary><span class="nm">${esc(x.n)}</span><span class="mt"><span>${x.a}　${time}</span>${left}${dist}</span></summary><p class="ad">`:`<article class="c${later?' later':''}${how==='top'?' top1':''}"><div class="m"><span>${x.a}　${time}</span><span>${left}${dist}</span></div><div class="n">${esc(x.n)}</div><p class="ad">`)+`${esc(x.p)}<br>${esc(x.x)}</p><div class="act"><a class="tel" href="tel:${esc(x.t.replace(/-/g,''))}">${esc(x.t)}</a><a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n+' '+x.p)}">地図</a></div><button class="show" data-i="${SHOW.push(x)-1}">${x.er?'電話でOKが出たら傷病者に見せる':'傷病者に見せる（QR・外国語）'}</button>${later?'':`<button class="cp" data-c="${esc(x.n+'\n電話 '+x.t+'\n'+x.p+'\n受付 '+(all24?time:lab(b)+' '+time)+'\n※行く前に電話で確認してください')}">案内文をコピー</button>`}</${row?'details':'article'}>`;
 }
 function draw(){
  const now=at??Date.now(),p=parts(now);SHOW=[];
@@ -205,7 +205,7 @@ function draw(){
  const er=x=>!!x.er,far=x=>km(x.p)??999,asari=mode==='asari';
  const all=[-1,0,1].flatMap(n=>slots(add(p.d,n),kind));
  const rk=x=>x.a!=='小樽'?3:x.er||0,ord=(a,b)=>rk(a)-rk(b)||far(a)-far(b);
- const onA=all.filter(x=>x.s<=now&&now<x.e).sort(ord),hide=asari&&kind!=='目鼻歯',on=hide?onA.filter(x=>x.a==='小樽'):onA,sp=hide?onA.filter(x=>x.a!=='小樽'):[];
+ const onE=all.filter(x=>x.s<=now&&now<x.e).sort(ord),onA=onE.filter(x=>!er(x)),EM=onE.filter(x=>er(x)&&!onA.some(y=>y.n===x.n)),hide=asari&&kind!=='目鼻歯',on=hide?onA.filter(x=>x.a==='小樽'):onA,sp=hide?onA.filter(x=>x.a!=='小樽'):[];
  const nx=all.filter(x=>!er(x)&&x.s>now&&x.s<now+DAY*.75&&!(hide&&x.a!=='小樽')).sort((a,b)=>a.s-b.s||ord(a,b)).slice(0,8);
  const N=[],P=[];
  const cov=D.covered,noO=p.d>cov.otaru.to||p.d<cov.otaru.from;
@@ -220,7 +220,7 @@ function draw(){
  if(isYE(p.d)&&p.t>='07:00'&&p.t<'09:00')N.push(['','小樽市夜間急病センターは、年末年始の朝は9:00まで受けている場合があります。電話 0134-22-4618']);
  
  $('nowh').textContent=(at?'この時刻':'いま')+(on.length?`受付中の${hide?'小樽の':''}病院 ${on.length}か所`:'受付中の病院は見つかりません');
- put('now',N.filter(n=>n[0]!=='link').map(n=>`<p class="note ${n[0]}">${esc(n[1])}</p>`).join('')+(on.length?card(on[0],now,0,'top')+(on.length>1?`<div class="rest"><h3>ほか${on.length-1}か所（押すと電話・地図が出ます）</h3>${on.slice(1).map(x=>card(x,now,0,'row')).join('')}</div>`:''):'')+N.filter(n=>n[0]==='link').map(n=>`<p class="note"><a href="https://www.spmed.jp/shinryo/">${n[1]}</a></p>`).join('')+(sp.length||P.length?`<details class="sp"${spOpen?' open':''}><summary>札幌方面へ帰る人向け：札幌の病院${sp.length?` ${sp.length}か所`:''}</summary>${P.map(n=>`<p class="note ${n[0]==='link'?'':n[0]}">${n[0]==='link'?`<a href="https://www.spmed.jp/shinryo/">${n[1]}</a>`:esc(n[1])}</p>`).join('')}<div class="cards">${sp.map(x=>card(x,now)).join('')}</div></details>`:''));
+ put('now',N.filter(n=>n[0]!=='link').map(n=>`<p class="note ${n[0]}">${esc(n[1])}</p>`).join('')+(on.length?card(on[0],now,0,'top')+(on.length>1?`<div class="rest"><h3>ほか${on.length-1}か所（押すと電話・地図が出ます）</h3>${on.slice(1).map(x=>card(x,now,0,'row')).join('')}</div>`:''):'')+N.filter(n=>n[0]==='link').map(n=>`<p class="note"><a href="https://www.spmed.jp/shinryo/">${n[1]}</a></p>`).join('')+(EM.length?`<details class="sp em"${emOpen?' open':''}><summary>急ぎのとき：電話で聞ける救急の病院 ${EM.length}か所</summary><p class="note warn">直接行かず、先に電話してください。「診られる」と言われたときだけ案内します。</p><div class="cards">${EM.map(x=>card(x,now)).join('')}</div></details>`:'')+(sp.length||P.length?`<details class="sp"${spOpen?' open':''}><summary>札幌方面へ帰る人向け：札幌の病院${sp.length?` ${sp.length}か所`:''}</summary>${P.map(n=>`<p class="note ${n[0]==='link'?'':n[0]}">${n[0]==='link'?`<a href="https://www.spmed.jp/shinryo/">${n[1]}</a>`:esc(n[1])}</p>`).join('')}<div class="cards">${sp.map(x=>card(x,now)).join('')}</div></details>`:''));
  $('nextS').hidden=!nx.length;put('next',nx.map(x=>card(x,now,1)).join(''));
  const lk=kind==='目鼻歯'?'外科':kind,L=D.duty.filter(x=>x.k===lk&&x.d>=add(p.d,-1)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:ord(a,b));
  $('lsum').textContent=`当番の一覧（${lk==='外科'?'ケガ・外科':lk}）`;
@@ -259,7 +259,7 @@ function patient(){
  const q=qrcode(0,'M');q.addData(mapUrl(x));q.make();$('qi').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true,alt:'地図のQRコード'});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.show[data-i]');if(b){cur=SHOW[b.dataset.i];patient();$('pt').showModal();$('pt').scrollTop=0}});
-document.addEventListener('toggle',e=>{if(e.target.classList?.contains('sp'))spOpen=e.target.open;else if(e.target.classList?.contains('r'))OP[e.target.open?'add':'delete'](e.target.dataset.k)},true);
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('em'))emOpen=e.target.open;else if(e.target.classList?.contains('sp'))spOpen=e.target.open;else if(e.target.classList?.contains('r'))OP[e.target.open?'add':'delete'](e.target.dataset.k)},true);
 const setMode=m=>{mode=m;try{localStorage.setItem('touban-mode',m)}catch(e){}draw()};
 $('md').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.m);if(hashMode()!==mode)history.replaceState(null,'','#'+mode)};
 addEventListener('hashchange',()=>{const m=hashMode();if(m)setMode(m)});
